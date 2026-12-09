@@ -47,7 +47,46 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 12px;
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mode-switch {
+  display: inline-flex;
+  background: var(--btn-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.mode-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.mode-btn.active {
+  background: #2563eb;
+  color: #ffffff;
 }
 
 .badge {
@@ -77,8 +116,10 @@ body {
 
 .game-container {
   width: 100%;
-  border-radius: 4px;
+  border-radius: 10px;
   overflow: hidden;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   touch-action: manipulation;
 }
 
@@ -86,9 +127,7 @@ body {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 800 / 240;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  aspect-ratio: 800 / 340;
   cursor: pointer;
 }
 

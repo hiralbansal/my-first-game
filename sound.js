@@ -79,6 +79,35 @@
       }
     }
 
+    playStageClear() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const notes = [
+        { freq: 523.25, start: 0, dur: 0.08 },
+        { freq: 659.25, start: 0.085, dur: 0.08 },
+        { freq: 783.99, start: 0.17, dur: 0.18 }
+      ];
+
+      for (const note of notes) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(note.freq, now + note.start);
+
+        gain.gain.setValueAtTime(0.1, now + note.start);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + note.start + note.dur);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now + note.start);
+        osc.stop(now + note.start + note.dur);
+      }
+    }
+
     playCrash() {
       const ctx = this.ensureContext();
       if (!ctx) return;

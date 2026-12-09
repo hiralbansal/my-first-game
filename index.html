@@ -3,24 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>No internet — Panda Runner</title>
+  <title>Panda Runner — 3D &amp; 2D</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="page-wrapper">
     <div class="top-bar">
-      <span class="badge">Offline Panda Runner</span>
-      <button id="mute-btn" class="sound-btn" type="button" aria-pressed="false">
-        Sound: On
-      </button>
+      <span id="mode-badge" class="badge">Offline Panda Runner — 3D Mode</span>
+      <div class="top-controls">
+        <div class="mode-switch" role="group" aria-label="View dimension mode">
+          <button id="mode-3d-btn" class="mode-btn active" type="button" aria-pressed="true">3D</button>
+          <button id="mode-2d-btn" class="mode-btn" type="button" aria-pressed="false">2D</button>
+        </div>
+        <button id="mute-btn" class="sound-btn" type="button" aria-pressed="false">
+          Sound: On
+        </button>
+      </div>
     </div>
 
     <div class="game-container">
       <canvas
         id="game-canvas"
         width="800"
-        height="240"
-        aria-label="Panda Runner offline game"
+        height="340"
+        aria-label="Panda Runner 3D and 2D game"
       ></canvas>
     </div>
 
@@ -30,31 +36,57 @@
     </div>
 
     <section class="offline-info">
-      <h1>No internet</h1>
-      <p>Try:</p>
+      <h1>Panda Runner (3D &amp; 2D)</h1>
+      <p>Run straight through the bamboo forest in realistic <strong>3D</strong> or classic <strong>2D</strong> side-view:</p>
       <ul>
-        <li>Checking the network cables, modem, and router</li>
-        <li>Reconnecting to Wi-Fi</li>
-        <li>Pressing <kbd>Space</kbd> or <kbd>↑</kbd> to jump over bamboo, and <kbd>↓</kbd> to duck under flying bamboo bees</li>
+        <li>Press <kbd>Space</kbd>, <kbd>↑</kbd>, or <kbd>W</kbd> to jump over bamboo, and <kbd>↓</kbd> or <kbd>S</kbd> to duck under flying bamboo bees</li>
+        <li>Clear stages every 150 points — the panda's speed increases gradually with each stage</li>
+        <li>Click <kbd>3D</kbd> / <kbd>2D</kbd> above or press <kbd>V</kbd> anytime to switch between 3D and 2D mode</li>
       </ul>
       <div class="error-code">ERR_PANDA_OFFLINE</div>
     </section>
   </main>
 
-  <script src="sprites.js"></script>
   <script src="sound.js"></script>
+  <script src="renderer.js"></script>
   <script src="game.js"></script>
   <script>
     (function () {
       const canvas = document.getElementById('game-canvas');
       const muteBtn = document.getElementById('mute-btn');
+      const modeBadge = document.getElementById('mode-badge');
+      const mode3dBtn = document.getElementById('mode-3d-btn');
+      const mode2dBtn = document.getElementById('mode-2d-btn');
       const jumpBtn = document.getElementById('jump-btn');
       const duckBtn = document.getElementById('duck-btn');
 
+      function updateModeUI(mode) {
+        const is3D = mode === '3d';
+        modeBadge.textContent = is3D
+          ? 'Offline Panda Runner — 3D Mode'
+          : 'Offline Panda Runner — 2D Mode';
+        mode3dBtn.classList.toggle('active', is3D);
+        mode2dBtn.classList.toggle('active', !is3D);
+        mode3dBtn.setAttribute('aria-pressed', String(is3D));
+        mode2dBtn.setAttribute('aria-pressed', String(!is3D));
+      }
+
       const game = new window.PandaGame(canvas, {
+        initialMode: '3d',
         onNightModeChange: function (isNight) {
           document.body.classList.toggle('night-mode', isNight);
-        }
+        },
+        onModeChange: updateModeUI
+      });
+
+      mode3dBtn.addEventListener('click', function () {
+        game.setMode('3d');
+        mode3dBtn.blur();
+      });
+
+      mode2dBtn.addEventListener('click', function () {
+        game.setMode('2d');
+        mode2dBtn.blur();
       });
 
       let muted = false;
