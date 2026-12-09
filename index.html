@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No internet — Panda Runner</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="page-wrapper">
+    <div class="top-bar">
+      <span class="badge">Offline Panda Runner</span>
+      <button id="mute-btn" class="sound-btn" type="button" aria-pressed="false">
+        Sound: On
+      </button>
+    </div>
+
+    <div class="game-container">
+      <canvas
+        id="game-canvas"
+        width="800"
+        height="240"
+        aria-label="Panda Runner offline game"
+      ></canvas>
+    </div>
+
+    <div class="touch-controls" aria-label="Touch controls">
+      <button id="duck-btn" class="touch-btn" type="button">Duck ↓</button>
+      <button id="jump-btn" class="touch-btn" type="button">Jump ↑</button>
+    </div>
+
+    <section class="offline-info">
+      <h1>No internet</h1>
+      <p>Try:</p>
+      <ul>
+        <li>Checking the network cables, modem, and router</li>
+        <li>Reconnecting to Wi-Fi</li>
+        <li>Pressing <kbd>Space</kbd> or <kbd>↑</kbd> to jump over bamboo, and <kbd>↓</kbd> to duck under flying bamboo bees</li>
+      </ul>
+      <div class="error-code">ERR_PANDA_OFFLINE</div>
+    </section>
+  </main>
+
+  <script src="sprites.js"></script>
+  <script src="sound.js"></script>
+  <script src="game.js"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById('game-canvas');
+      const muteBtn = document.getElementById('mute-btn');
+      const jumpBtn = document.getElementById('jump-btn');
+      const duckBtn = document.getElementById('duck-btn');
+
+      const game = new window.PandaGame(canvas, {
+        onNightModeChange: function (isNight) {
+          document.body.classList.toggle('night-mode', isNight);
+        }
+      });
+
+      let muted = false;
+      muteBtn.addEventListener('click', function () {
+        muted = !muted;
+        window.PandaSound.setMuted(muted);
+        muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+        muteBtn.setAttribute('aria-pressed', String(muted));
+        muteBtn.blur();
+      });
+
+      jumpBtn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        game.handleJumpPress();
+      });
+      jumpBtn.addEventListener('pointerup', function () {
+        game.keys.jump = false;
+        game.panda.jumpHeld = false;
+      });
+
+      duckBtn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        game.handleDuckPress(true);
+      });
+      duckBtn.addEventListener('pointerup', function () {
+        game.handleDuckPress(false);
+      });
+      duckBtn.addEventListener('pointerleave', function () {
+        game.handleDuckPress(false);
+      });
+      duckBtn.addEventListener('pointercancel', function () {
+        game.handleDuckPress(false);
+      });
+    })();
+  </script>
+</body>
+</html>
